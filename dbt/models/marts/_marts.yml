@@ -1,0 +1,95 @@
+version: 2
+models:
+  - name: dim_chains
+    description: One row per retailer.
+    columns:
+      - {name: chain_id, data_tests: [unique, not_null]}
+      - {name: public_name, data_tests: [unique]}
+  - name: fct_rule_results
+    description: Published rows checked and broken, per chain and rule.
+    data_tests:
+      - unique_combination: {arguments: {columns: [chain_id, rule_id]}}
+    columns:
+      - name: rule_id
+        data_tests:
+          - relationships: {arguments: {to: ref('contract_rules'), field: rule_id}}
+      - name: chain_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_chains'), field: chain_id}}
+  - name: fct_quarantined_rows
+    description: Rows left out of all price models, with the reason.
+    columns:
+      - {name: quarantine_reason, data_tests: [not_null]}
+  - name: fct_price_observations
+    description: Regular price of a product in one store format on one day. Grows every day.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [chain_id, store_format, barcode, observed_on]}
+    columns:
+      - {name: regular_price, data_tests: [not_null, positive]}
+  - name: fct_price_history
+    description: One row per period in which a price did not change (type 2 history).
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: price_period_id, data_type: text, data_tests: [unique, not_null]}
+      - {name: chain_id, data_type: text}
+      - {name: store_format, data_type: text}
+      - {name: barcode, data_type: text}
+      - {name: regular_price, data_type: numeric, data_tests: [not_null]}
+      - {name: previous_price, data_type: numeric}
+      - {name: seen_from, data_type: date, data_tests: [not_null]}
+      - {name: replaced_on, data_type: date}
+      - {name: is_current, data_type: boolean}
+      - name: last_observed_on
+        data_type: date
+        description: Shows products that are no longer published, although their last price is current.
+  - name: fct_snapshot_changes
+    description: Monthly snapshots whose content changed after they were published.
+  - name: mart_chain_scorecard
+    description: One row per chain with the main results.
+    columns:
+      - {name: chain_id, data_tests: [unique, not_null]}
+      - name: unit_price_verdict
+        data_tests:
+          - accepted_values:
+              arguments: {values: [usable, partly usable, copy of the shelf price, missing or unreadable, no usable rows]}
+  - name: mart_price_comparison
+    description: Regular price of the same barcode across chains, for products in at least five chains.
+    columns:
+      - {name: barcode, data_tests: [unique, not_null]}
+
+unit_tests:
+  - name: price_history_has_one_row_per_change
+    model: fct_price_history
+    given:
+      - input: ref('fct_price_observations')
+        rows:
+          - {chain_id: a, store_format: s, barcode: "1", observed_on: 2026-09-01, regular_price: 100}
+          - {chain_id: a, store_format: s, barcode: "1", observed_on: 2026-10-01, regular_price: 100}
+          - {chain_id: a, store_format: s, barcode: "1", observed_on: 2026-11-01, regular_price: 120}
+          - {chain_id: a, store_format: s, barcode: "1", observed_on: 2026-12-01, regular_price: 100}
+          - {chain_id: a, store_format: s, barcode: "1", observed_on: 2026-12-30, regular_price: 100}
+          - {chain_id: b, store_format: s, barcode: "1", observed_on: 2026-09-01, regular_price: 90}
+    expect:
+      rows:
+        - {chain_id: a, regular_price: 100, previous_price: null, seen_from: 2026-09-01, replaced_on: 2026-11-01, is_current: false}
+        - {chain_id: a, regular_price: 120, previous_price: 100, seen_from: 2026-11-01, replaced_on: 2026-12-01, is_current: false}
+        - {chain_id: a, regular_price: 100, previous_price: 120, seen_from: 2026-12-01, replaced_on: null, is_current: true}
+        - {chain_id: b, regular_price: 90, previous_price: null, seen_from: 2026-09-01, replaced_on: null, is_current: true}
+
+  - name: changed_snapshot_is_reported_once
+    model: fct_snapshot_changes
+    given:
+      - input: ref('stg_resources')
+        rows: [{resource_id: file, chain_id: a}]
+      - input: source('raw', 'list_fingerprints')
+        rows:
+          - {resource_id: file, sha256: v1, store_format: s, list_type: MESECNI_PRESEK, list_date: 01-11-2026, row_count: 5, fingerprint: x, first_seen_at: 2026-12-01}
+          - {resource_id: file, sha256: v2, store_format: s, list_type: MESECNI_PRESEK, list_date: 01-11-2026, row_count: 5, fingerprint: x, first_seen_at: 2026-12-02}
+          - {resource_id: file, sha256: v3, store_format: s, list_type: MESECNI_PRESEK, list_date: 01-11-2026, row_count: 4, fingerprint: y, first_seen_at: 2026-12-03}
+          - {resource_id: file, sha256: v1, store_format: s, list_type: VAZECI_CENOVNIK, list_date: 01-12-2026, row_count: 5, fingerprint: x, first_seen_at: 2026-12-01}
+          - {resource_id: file, sha256: v2, store_format: s, list_type: VAZECI_CENOVNIK, list_date: 01-12-2026, row_count: 5, fingerprint: z, first_seen_at: 2026-12-02}
+    expect:
+      rows:
+        - {chain_id: a, list_date: 01-11-2026, previous_row_count: 5, row_count: 4}

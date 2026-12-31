@@ -1,0 +1,8 @@
+# Tests and linting without Airflow
+-r requirements-dbt.txt
+boto3>=1.43
+psycopg[binary]>=3.3
+requests>=2.34
+moto[server]>=5
+pytest>=8
+ruff>=0.9

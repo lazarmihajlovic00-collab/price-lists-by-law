@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: price_rows
+        description: Rows of the newest version of every file. All values are text, as published.
+      - name: files
+        description: One row per different version of a file.
+      - name: fetches
+        description: One row per attempt to download a file.
+        config:
+          loaded_at_field: run_at
+          freshness:
+            warn_after: {count: 30, period: hour}
+            error_after: {count: 72, period: hour}
+      - name: resources
+        description: What the portal listed at the time of every run.
+      - name: list_fingerprints
+        description: Hash of every price list inside every version of a file.
+      - name: malformed_rows
+        description: Rows that do not have the same number of fields as the header.

@@ -1,0 +1,37 @@
+version: 2
+models:
+  - name: int_checked_rows
+    description: Typed rows with one breaks_ column per rule and the reason for quarantine, if any.
+    data_tests:
+      - unique_combination: {arguments: {columns: [resource_id, row_number]}}
+    columns:
+      - {name: chain_id, data_tests: [not_null]}
+
+unit_tests:
+  - name: unusable_rows_are_quarantined_and_others_are_not
+    model: int_checked_rows
+    given:
+      - input: ref('stg_resources')
+        rows: [{resource_id: file, chain_id: chain}]
+      - input: ref('stg_price_rows')
+        rows:
+          - &good {resource_id: file, row_number: 1, barcode: "8600000000015", has_valid_barcode: true, list_type: current, list_type_is_standard: true, list_date: 2026-12-30, regular_price: 100, unit_price: 200, package_size: 0.5, unit_price_is_copy: false, category_text: "1", list_date_text: 30-12-2026, regular_price_text: "100.00", unit_price_text: "200.00", discount_price_text: "", discount_start_text: "", discount_end_text: "", vat_rate_text: "20"}
+          - {<<: *good, row_number: 2, unit_price: 100, unit_price_text: "100.00", unit_price_is_copy: true}
+          - {<<: *good, row_number: 3, regular_price_text: "100"}
+          - {<<: *good, row_number: 4, regular_price: null, regular_price_text: ""}
+          - {<<: *good, row_number: 5, list_date: null, list_date_text: ""}
+          - {<<: *good, row_number: 6, barcode: "118", has_valid_barcode: false}
+          - {<<: *good, row_number: 7, barcode: "", has_valid_barcode: false}
+          - {<<: *good, row_number: 8, discount_price: 0, discount_price_text: "0"}
+          - {<<: *good, row_number: 9, discount_price: 120, discount_price_text: "120.00", discount_start: 2026-12-20, discount_end: 2026-12-10, discount_start_text: 20-12-2026, discount_end_text: 10-12-2026}
+    expect:
+      rows:
+        - {row_number: 1, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: null}
+        - {row_number: 2, breaks_unit_price_compares: true, breaks_regular_price_format: false, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: null}
+        - {row_number: 3, breaks_unit_price_compares: false, breaks_regular_price_format: true, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: null}
+        - {row_number: 4, breaks_unit_price_compares: null, breaks_regular_price_format: true, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: no price}
+        - {row_number: 5, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: no list date}
+        - {row_number: 6, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: true, breaks_barcode_check_digit: null, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: null}
+        - {row_number: 7, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: true, breaks_barcode_check_digit: null, breaks_discount_price_format: null, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: no barcode}
+        - {row_number: 8, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: true, breaks_discount_is_lower: null, breaks_discount_period_valid: null, quarantine_reason: null}
+        - {row_number: 9, breaks_unit_price_compares: false, breaks_regular_price_format: false, breaks_barcode_13_digits: false, breaks_barcode_check_digit: false, breaks_discount_price_format: false, breaks_discount_is_lower: true, breaks_discount_period_valid: true, quarantine_reason: null}

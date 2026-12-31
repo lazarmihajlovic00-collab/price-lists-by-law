@@ -1,0 +1,100 @@
+# Local stack: PostgreSQL (warehouse and Airflow metadata in separate databases), SeaweedFS as
+# S3-compatible landing storage, and the four Airflow 3 processes. Copy .env.example to .env first.
+x-airflow: &airflow
+  build: .
+  image: price-lists-by-law:local
+  environment: &airflow-env
+    PYTHONPATH: /opt/airflow
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__DEFAULT_TASK_RETRIES: "2"
+    AIRFLOW__CORE__DEFAULT_TASK_RETRY_DELAY: ${RETRY_DELAY_SECONDS:-300}
+    AIRFLOW__COSMOS__ENABLE_TELEMETRY: "false"
+    INGEST_SCHEDULE: ${INGEST_SCHEDULE:-}
+    # Login without a password. Acceptable only because the port is bound to localhost.
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:${POSTGRES_PASSWORD:?copy .env.example to .env}@postgres/airflow
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?copy .env.example to .env}
+    PORTAL_URL: ${PORTAL_URL:-}
+    WAREHOUSE_DSN: postgresql://warehouse:${POSTGRES_PASSWORD}@postgres/warehouse
+    WAREHOUSE_HOST: postgres
+    WAREHOUSE_PASSWORD: ${POSTGRES_PASSWORD}
+    LANDING_S3_ENDPOINT: http://storage:8333
+    LANDING_S3_BUCKET: ${LANDING_S3_BUCKET:-price-lists-landing}
+    LANDING_S3_ACCESS_KEY: ${LANDING_S3_ACCESS_KEY:?copy .env.example to .env}
+    LANDING_S3_SECRET_KEY: ${LANDING_S3_SECRET_KEY:?copy .env.example to .env}
+  volumes:
+    - airflow-logs:/opt/airflow/logs
+  restart: unless-stopped
+  depends_on: &airflow-needs
+    airflow-migrate: {condition: service_completed_successfully}
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./sql/create_databases.sh:/docker-entrypoint-initdb.d/create_databases.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: [CMD, psql, -U, postgres, -d, warehouse, -c, select 1]
+      interval: 5s
+      retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: server -s3 -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${LANDING_S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${LANDING_S3_SECRET_KEY}
+    volumes: [storage-data:/data]
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      retries: 20
+
+  # Invented retailers instead of the real portal: docker compose --profile demo, see README.
+  demo-portal:
+    image: price-lists-by-law:local
+    profiles: [demo]
+    command: python /opt/airflow/demo/portal.py
+    ports: ["127.0.0.1:8099:8099"]
+
+  airflow-migrate:
+    <<: *airflow
+    command: db migrate
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+      storage: {condition: service_healthy}
+
+  airflow-apiserver:
+    <<: *airflow
+    command: api-server
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: [CMD, curl, --fail, "http://localhost:8080/api/v2/monitor/health"]
+      interval: 10s
+      retries: 12
+      start_period: 30s
+
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on:
+      <<: *airflow-needs
+      airflow-apiserver: {condition: service_healthy}
+
+  airflow-dag-processor:
+    <<: *airflow
+    command: dag-processor
+
+volumes:
+  postgres-data:
+  storage-data:
+  airflow-logs:

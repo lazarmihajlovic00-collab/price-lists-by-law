@@ -1,0 +1,39 @@
+version: 2
+models:
+  - name: stg_resources
+    description: One row per file on the portal.
+    columns:
+      - {name: resource_id, data_tests: [unique, not_null]}
+  - name: stg_price_rows
+    description: >
+      Every published row, typed. Columns that end with _text keep the original value, so that the
+      format rules can be checked on what the retailer really wrote.
+    data_tests:
+      - unique_combination: {arguments: {columns: [resource_id, row_number]}}
+    columns:
+      - name: list_type
+        data_tests:
+          - accepted_values: {arguments: {values: [current, monthly_snapshot]}}
+      - name: package_size
+        description: Kilograms or litres read from the product name. Null when unclear or close to 1.
+
+unit_tests:
+  - name: published_text_is_typed_without_errors
+    model: stg_price_rows
+    given:
+      - input: source('raw', 'price_rows')
+        rows:
+          - {row_number: 1, product_name: JOGURT 500G, barcode: "8600000000011", regular_price: "120.00", unit_price: "240.00", discount_price: "", list_date: 01-12-2026, list_type: MESEČNI_PRESEK}
+          - {row_number: 2, product_name: "SOK 1,5L", barcode: "8600000000016", regular_price: "1.234,50", unit_price: "823.00", discount_price: "0", list_date: 2026-12-01, list_type: МЕСЕЧНИ_ПРЕСЕК}
+          - {row_number: 3, product_name: VODA 6X1.5L, barcode: "8.6E+12", regular_price: "1,234.50", unit_price: "x", discount_price: "99", list_date: 31-02-2026, list_type: VAZECI_CENOVNIK}
+          - {row_number: 4, product_name: SIR 250 GR, barcode: "", regular_price: N/A, unit_price: "", discount_price: "", list_date: "", list_type: ""}
+          - {row_number: 5, product_name: BRASNO 1KG, barcode: "0000000000000", regular_price: "80", unit_price: "80.00", discount_price: "", list_date: 1-9-2026, list_type: VAZECI CENOVNIK}
+          - {row_number: 6, product_name: CAJ 20G, barcode: "8600000000011", regular_price: "90.00", unit_price: "75.00", discount_price: "75.00", list_date: 30.12.2026, list_type: ВАЖЕЋИ_ПРЕСЕК}
+    expect:
+      rows:
+        - {row_number: 1, has_valid_barcode: true, regular_price: "120.00", unit_price: "240.00", discount_price: null, list_date: 2026-12-01, list_type: monthly_snapshot, list_type_is_standard: true, package_size: "0.500", unit_price_is_copy: false}
+        - {row_number: 2, has_valid_barcode: false, regular_price: "1234.50", unit_price: "823.00", discount_price: 0, list_date: 2026-12-01, list_type: monthly_snapshot, list_type_is_standard: false, package_size: 1.5, unit_price_is_copy: false}
+        - {row_number: 3, has_valid_barcode: false, regular_price: "1234.50", unit_price: null, discount_price: 99, list_date: null, list_type: current, list_type_is_standard: true, package_size: null, unit_price_is_copy: false}
+        - {row_number: 4, has_valid_barcode: false, regular_price: null, unit_price: null, discount_price: null, list_date: null, list_type: null, list_type_is_standard: false, package_size: "0.250", unit_price_is_copy: false}
+        - {row_number: 5, has_valid_barcode: false, regular_price: 80, unit_price: "80.00", discount_price: null, list_date: null, list_type: current, list_type_is_standard: false, package_size: null, unit_price_is_copy: true}
+        - {row_number: 6, has_valid_barcode: true, regular_price: "90.00", unit_price: "75.00", discount_price: "75.00", list_date: 2026-12-30, list_type: current, list_type_is_standard: false, package_size: "0.020", unit_price_is_copy: true}

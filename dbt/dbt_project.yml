@@ -1,0 +1,31 @@
+name: price_lists
+version: "1.0.0"
+config-version: 2
+profile: price_lists
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  price_lists:
+    +unlogged: true # everything here can be rebuilt from raw, so skip the write-ahead log
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  price_lists:
+    +schema: seeds
+
+vars:
+  first_snapshot: "2026-09-01" # the rulebook applies from this day

@@ -1,0 +1,11 @@
+version: 2
+seeds:
+  - name: contract_rules
+    description: >
+      Rules of the technical standard ("Sl. glasnik RS" 76/2026 and 98/2026). Level "format" is
+      written in the standard. Level "meaning" checks whether a value that looks right can be used.
+    columns:
+      - {name: rule_id, data_tests: [unique, not_null]}
+      - name: level
+        data_tests:
+          - accepted_values: {arguments: {values: [format, meaning]}}

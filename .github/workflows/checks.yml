@@ -1,0 +1,38 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: postgres, POSTGRES_DB: pipeline_test}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: "requirements-*.txt"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+
+  # Builds the image, starts Airflow and runs two days with invented retailers and real failures.
+  full-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t price-lists-by-law:local .
+      - run: demo/run_stack.sh
+      - if: failure()
+        run: docker compose -p price-lists-demo logs --tail 300 airflow-scheduler
+        env: {POSTGRES_PASSWORD: x, AIRFLOW_JWT_SECRET: x, LANDING_S3_ACCESS_KEY: x, LANDING_S3_SECRET_KEY: x}
