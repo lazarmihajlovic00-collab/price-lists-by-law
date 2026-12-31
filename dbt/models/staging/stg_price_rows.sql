@@ -62,7 +62,13 @@ in_kg_or_l as (
     select
         *,
         replace(size_parts[1], ',', '.')::numeric
-        * case when size_parts[2] in ('kg', 'l', 'lit') then 1 else 0.001 end as raw_size
+        * case when size_parts[2] in ('kg', 'l', 'lit') then 1 else 0.001 end as raw_size,
+        -- The amount that the unit price is for. Null for pieces, which the rulebook also allows.
+        case
+            when unit ~ '^1? ?(kg|kgr|l|lit)\.?$' then 1
+            when unit ~ '^100 ?(g|gr|ml)\.?$' then 0.1
+            when unit ~ '^10 ?(g|gr|ml)\.?$' then 0.01
+        end as unit_size
     from sized
 
 )
@@ -94,8 +100,13 @@ select
     discount_end_text,
     vat_rate_text,
     list_type_text,
-    -- Close to 1 kg or 1 l the two prices are equal anyway, so the row proves nothing.
-    case when raw_size between 0.005 and 20 and abs(raw_size - 1) > 0.05 then raw_size end as package_size,
+    unit_size,
+    -- When the package is as big as the unit (1 kg, or 100 g with a price for 100 g), the two
+    -- prices are equal anyway, so the row proves nothing.
+    case
+        when raw_size between 0.005 and 20 and abs(raw_size / coalesce(unit_size, 1) - 1) > 0.05
+            then raw_size
+    end as package_size,
     coalesce(abs(unit_price - regular_price) < 0.015 or abs(unit_price - discount_price) < 0.015, false)
         as unit_price_is_copy
 from in_kg_or_l

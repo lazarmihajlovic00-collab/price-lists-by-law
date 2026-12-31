@@ -1,5 +1,11 @@
 create schema if not exists raw;
 
+-- Schemas of dbt. Its first tasks run in parallel and would all try to create them.
+create schema if not exists seeds;
+create schema if not exists staging;
+create schema if not exists intermediate;
+create schema if not exists marts;
+
 -- What the portal listed at the time of a run. Shows renamed, moved and removed files.
 create table if not exists raw.resources (
     run_at       timestamptz not null,

@@ -9,7 +9,8 @@ discount_date_format,format,"Section 5, Datum početka i kraja sniženja",Discou
 vat_rate_format,format,"Section 5, Stopa PDV",VAT rate is a whole number,Usually still readable
 list_type_value,format,"Section 5, VRSTA_CENOVNIKA",List type is one of the two allowed values,Current prices cannot be told from old ones
 barcode_check_digit,meaning,EAN-13,Last digit of the barcode is correct,Barcode does not identify a real product
-unit_price_compares,meaning,"Article 3, unit price","Unit price is not a copy of the shelf price when the package is not 1 kg or 1 l",Packages of different sizes cannot be compared
+unit_price_compares,meaning,"Article 3, unit price","Unit price differs from the shelf price when the package is not 1 kg or 1 l",Packages of different sizes cannot be compared
+unit_price_matches_unit,meaning,"Section 5, Jedinica mere","When the unit is kg, l, 100 g or similar, the unit price is really for that amount",The published price per kilogram or litre is wrong
 discount_is_lower,meaning,"Article 3, discount",Discount price is lower than the regular price,Discount is not a discount
 discount_period_valid,meaning,"Article 3, discount",A discount has a start and an end date in the right order,It is unknown whether the discount applies
 price_is_positive,meaning,"Article 3, selling price",Regular price is readable and above zero,Row has no price and is quarantined

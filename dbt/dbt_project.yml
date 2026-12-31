@@ -12,7 +12,6 @@ flags:
 
 models:
   price_lists:
-    +unlogged: true # everything here can be rebuilt from raw, so skip the write-ahead log
     staging:
       +schema: staging
       +materialized: view

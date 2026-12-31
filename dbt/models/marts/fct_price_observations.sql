@@ -6,8 +6,7 @@
         materialized='incremental',
         unique_key=['chain_id', 'store_format', 'barcode', 'observed_on'],
         incremental_strategy='merge',
-        full_refresh=false,
-        unlogged=false
+        full_refresh=false
     )
 }}
 

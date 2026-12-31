@@ -30,7 +30,9 @@ rules as (
         results.chain_id,
         count(*) filter (where rules.level = 'format' and results.broken_pct > 1) as format_rules_broken,
         max(results.broken_pct) filter (where results.rule_id = 'unit_price_compares')
-            as unit_price_copied_pct
+            as unit_price_copied_pct,
+        max(results.broken_pct) filter (where results.rule_id = 'unit_price_matches_unit')
+            as unit_price_wrong_for_unit_pct
     from {{ ref('fct_rule_results') }} as results
     inner join {{ ref('contract_rules') }} as rules on results.rule_id = rules.rule_id
     group by results.chain_id
@@ -45,9 +47,12 @@ select
     and chains.malformed_rows = 0 as file_is_standard,
     rules.format_rules_broken,
     rules.unit_price_copied_pct,
+    rules.unit_price_wrong_for_unit_pct,
     lists.unit_price_unusable_pct,
     -- The unit price exists so that packages of different sizes can be compared.
-    -- A few copies are mistakes in single products, more than 90 % means the export is wrong.
+    -- A few copies are mistakes in single products, more than 90 % is how the chain fills the column.
+    -- That is not always against the rulebook: the unit may be a piece ("kom"). Only
+    -- unit_price_wrong_for_unit_pct shows rows where the unit and the price contradict each other.
     case
         when lists.quarantined_rows = chains.published_rows then 'no usable rows'
         when lists.unit_price_unusable_pct > 90 then 'missing or unreadable'

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<rect width="1000" height="430" fill="#fff"/>
+<text x="20" y="30" font-size="19" fill="#191919" font-weight="600">In 6 chains the unit price always repeats the shelf price</text>
+<text x="20" y="54" font-size="14" fill="#666" >Share of rows where both prices are equal although the package is not 1 kg or 1 l (or 100 g, if that is the unit)</text>
+<path d="M60 380.0H980" stroke="#e5e5e5"/>
+<text x="52" y="384" font-size="12" fill="#666" text-anchor="end">0%</text>
+<path d="M60 309.0H980" stroke="#e5e5e5"/>
+<text x="52" y="313" font-size="12" fill="#666" text-anchor="end">25%</text>
+<path d="M60 238.0H980" stroke="#e5e5e5"/>
+<text x="52" y="242" font-size="12" fill="#666" text-anchor="end">50%</text>
+<path d="M60 167.0H980" stroke="#e5e5e5"/>
+<text x="52" y="171" font-size="12" fill="#666" text-anchor="end">75%</text>
+<path d="M60 96.0H980" stroke="#e5e5e5"/>
+<text x="52" y="100" font-size="12" fill="#666" text-anchor="end">100%</text>
+<path fill="#257de0" d="M62.0 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#257de0" d="M84.4 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#257de0" d="M106.9 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#257de0" d="M129.3 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#257de0" d="M151.8 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#257de0" d="M174.2 380V100.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M196.6 380V287.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M219.1 380V314.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M241.5 380V323.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M264.0 380V324.1q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M286.4 380V333.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M308.8 380V336.8q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M331.3 380V344.5q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M353.7 380V352.7q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M376.1 380V360.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M398.6 380V365.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M421.0 380V365.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M443.5 380V367.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M465.9 380V370.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M488.3 380V372.7q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M510.8 380V374.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M533.2 380V374.5q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M555.7 380V375.5q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M578.1 380V375.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M600.5 380V375.8q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M623.0 380V375.9q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M645.4 380V376.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M667.9 380V376.4q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M690.3 380V376.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M712.7 380V376.9q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M735.2 380V377.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M757.6 380V378.6q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M780.0 380V379.1q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M802.5 380V380.0q0-4.0 4.0-4.0h10.4q4.0 0 4.0 4.0V380Z"/>
+<path fill="#9dc8f7" d="M824.9 380V380.0q0-3.5 3.5-3.5h11.5q3.5 0 3.5 3.5V380Z"/>
+<path fill="#9dc8f7" d="M847.4 380V380.0q0-2.5 2.5-2.5h13.5q2.5 0 2.5 2.5V380Z"/>
+<path fill="#9dc8f7" d="M869.8 380V380.0q0-2.2 2.2-2.2h14.0q2.2 0 2.2 2.2V380Z"/>
+<path fill="#9dc8f7" d="M892.2 380V380.0q0-2.0 2.0-2.0h14.4q2.0 0 2.0 2.0V380Z"/>
+<path fill="#9dc8f7" d="M914.7 380V380.0q0-1.7 1.7-1.7h15.1q1.7 0 1.7 1.7V380Z"/>
+<path fill="#9dc8f7" d="M937.1 380V380.0q0-1.0 1.0-1.0h16.4q1.0 0 1.0 1.0V380Z"/>
+<path fill="#9dc8f7" d="M959.6 380V380.0q0-1.0 1.0-1.0h16.4q1.0 0 1.0 1.0V380Z"/>
+<text x="60" y="412" font-size="12" fill="#666" >41 chains with readable unit prices, one bar each</text>
+</svg>
